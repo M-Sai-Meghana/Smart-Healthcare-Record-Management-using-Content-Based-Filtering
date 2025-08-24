@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block head %}{% endblock %}
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .flash-messages {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+            width: 100%;
+        }
+        .alert-success { background-color: #4CAF50; color: white; }
+        .alert-danger { background-color: #f44336; color: white; }
+        .alert-warning { background-color: #ff9800; color: white; }
+        .alert-info { background-color: #2196F3; color: white; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Flash Messages at the top -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6">
+        <header class="flex flex-col sm:flex-row justify-between items-center bg-blue-100 text-gray-800 p-4 rounded-lg shadow-md">
+            <h1 class="text-2xl font-semibold mb-4 sm:mb-0">Admin Dashboard</h1>
+            <p class="text-lg font-semibold">
+                {% if session.get("admin_id") %}
+                    Welcome, {{ admin_email }}
+                {% else %}
+                    Welcome, Guest
+                {% endif %}
+            </p> 
+
+            <div class="flex space-x-4">
+                {% if session.get("admin_id") %}
+                    <!-- Show Logout button if admin is logged in -->
+                    <button class="bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-md font-bold hover:bg-blue-50 transition" onclick=location.href="{{ url_for('admin_logout') }}">Logout</button>
+                {% else %}
+                    <!-- Show Login button if admin is NOT logged in -->
+                    <button class="bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-md font-bold hover:bg-blue-50 transition" onclick=location.href="{{ url_for('admin_alogin') }}">Login</button>
+                {% endif %}
+            </div>
+        </header>
+        {% block element %}
+        <section class="flex flex-col md:flex-row justify-between gap-6 mt-6">
+            <div class="flex-1 bg-blue-50 p-6 rounded-lg shadow-md text-center">
+                <h2 class="text-xl font-semibold mb-4">Manage Patients</h2>
+                <button class="bg-blue-500 text-white px-4 py-2 rounded-md font-bold hover:bg-blue-600 transition" onclick=location.href="{{ url_for('manage_patients') }}">View Patients</button>
+            </div>
+            <div class="flex-1 bg-blue-50 p-6 rounded-lg shadow-md text-center">
+                <h2 class="text-xl font-semibold mb-4">Manage Doctors</h2>
+                <button class="bg-blue-500 text-white px-4 py-2 rounded-md font-bold hover:bg-blue-600 transition" onclick=location.href="{{ url_for('manage_doctors') }}">View Doctors</button>
+            </div>
+        </section>
+        <!-- Recent Activity Section -->
+<section class="bg-white p-4 sm:p-6 rounded-lg shadow-md mt-6">
+    <h2 class="text-xl font-semibold mb-4">Recent Activities</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+            <thead>
+                <tr>
+                    <th class="border-b p-2 sm:p-4 bg-blue-50">Activity ID</th>
+                    <th class="border-b p-2 sm:p-4 bg-blue-50">Action</th>
+                    <th class="border-b p-2 sm:p-4 bg-blue-50">Date</th>
+                    <th class="border-b p-2 sm:p-4 bg-blue-50">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                <tr>
+                    <td class="border-b p-2 sm:p-4">{{ activity[0] }}</td>
+                    <td class="border-b p-2 sm:p-4">{{ activity[1] }}</td>
+                    <td class="border-b p-2 sm:p-4">{{ activity[2] }}</td>
+                    <td class="border-b p-2 sm:p-4">
+                        {% if activity[3] == "Approved" %}
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded-md font-bold">Approved</span>
+                        {% elif activity[3] == "Pending" %}
+                            <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-md font-bold">Pending</span>
+                        {% elif activity[3] == "Active" %}
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded-md font-bold">Active</span>
+                        {% else %}
+                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-md font-bold">{{ activity[3] }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="border-b p-4 text-center">No recent activities found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+    </div>
+{% endblock %}
+    <script>
+        // Auto-hide flash messages after 3 seconds
+        $(document).ready(function(){
+            setTimeout(function(){
+                $(".flash-messages").fadeOut("slow");
+            }, 3000);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/pbookviewappoint.css') }}"> 
+</head>
+<body>
+    <form action="{{ url_for('book_appointment') }}" method="POST">
+        <h1>Book Appointment</h1>
+
+        <label for="doctor_id">Doctor ID</label>
+        <input type="text" id="doctor_id" name="doctor_id" required>
+
+        <label for="date">Date</label>
+        <input type="date" id="date" name="date" required>
+
+        <label for="time">Time</label>
+        <input type="time" id="time" name="time" required>
+
+        <button type="submit">Book Appointment</button>
+    </form>
+
+    <script>
+        // Get today's date
+        let today = new Date();
+        let yyyy = today.getFullYear();
+        let mm = String(today.getMonth() + 1).padStart(2, '0');
+        let dd = String(today.getDate()).padStart(2, '0');
+        let minDate = `${yyyy}-${mm}-${dd}`;
+
+        // Get the last date of the current week (Sunday)
+        let lastDateOfWeek = new Date();
+        lastDateOfWeek.setDate(today.getDate() + (7 - today.getDay())); // Move to Sunday
+        let maxYyyy = lastDateOfWeek.getFullYear();
+        let maxMm = String(lastDateOfWeek.getMonth() + 1).padStart(2, '0');
+        let maxDd = String(lastDateOfWeek.getDate()).padStart(2, '0');
+        let maxDate = `${maxYyyy}-${maxMm}-${maxDd}`;
+
+        // Set min and max attributes for the date input field
+        let dateInput = document.getElementById("date");
+        dateInput.setAttribute("min", minDate);
+        dateInput.setAttribute("max", maxDate);
+    </script>
+</body>
+</html>

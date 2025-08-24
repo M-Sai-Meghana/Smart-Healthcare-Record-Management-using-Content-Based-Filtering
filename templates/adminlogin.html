@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/adminlogin.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery for auto-hide -->
+    <style>
+        .flash-messages {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+            width: 100%;
+        }
+        .alert-success { background-color: #4CAF50; color: white; }
+        .alert-danger { background-color: #f44336; color: white; }
+        .alert-warning { background-color: #ff9800; color: white; }
+        .alert-info { background-color: #2196F3; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Flash Messages at the top -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="login-container">
+        <h2>Admin Login</h2>
+        <form action="{{ url_for('admin_alogin') }}" method="POST">
+            <div class="form-group">
+                <label for="admin-email">Email</label>
+                <input type="email" id="admin-email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-password">Password</label>
+                <input type="password" id="admin-password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+            <p><a href="#">Forgot Password?</a></p>
+        </form>
+    </div>
+
+    <script>
+        // Auto-hide flash messages after 3 seconds
+        $(document).ready(function(){
+            setTimeout(function(){
+                $(".flash-messages").fadeOut("slow");
+            }, 3000);
+        });
+    </script>
+
+</body>
+</html>

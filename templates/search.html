@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Doctors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+<body>
+
+    <div class="search-container">
+        <h2>Search for Doctors</h2>
+
+        <!-- Search Form -->
+        <form action="{{ url_for('search_doctors') }}" method="GET">
+            <input type="text" name="query" placeholder="Search by name or specialty..." value="{{ request.args.get('query', '') }}">
+            <button type="submit">Search</button>
+        </form>
+        <br>
+        <div id="doctor-list">
+            {% if doctors %}
+                {% for doctor in doctors %}
+                <div class="doctor-card">
+                    <h3>ID: {{ doctor.id }} - {{ doctor.name }}</h3>  <!-- Display Doctor ID -->
+                    <p><strong>Speciality:</strong> {{ doctor.speciality }}</p>
+                    <p><strong>Age:</strong> {{ doctor.age }}</p>
+                    <p><strong>Phone:</strong> {{ doctor.phone }}</p>
+                    <p><strong>Address:</strong> {{ doctor.address }}</p>
+                    <p><strong>Email:</strong> {{ doctor.email }}</p>
+                    <p><strong>Experience:</strong> {{ doctor.experience }} years</p>
+                    <button class="book-btn" onclick=window.location.href="{{ url_for('book_appointment') }}">Book Now</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No doctors found.</p>
+            {% endif %}
+        </div>
+        
+        
+</body>
+</html>

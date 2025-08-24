@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Login Page</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/plogin.css') }}"> 
+    
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+        .flash-messages {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="container mx-auto p-6">
+        <div class="bg-white shadow-lg rounded-lg flex flex-col md:flex-row overflow-hidden">
+            <div class="md:w-1/2 p-6 flex flex-col justify-center items-center bg-blue-100 text-gray-800">
+                <h2 class="text-3xl font-bold mb-4">Welcome Back!</h2>
+                <p class="mb-4">Please login to your account to continue.</p>
+                <img alt="Illustration of a patient logging in" class="w-3/4 h-3/4 object-cover rounded" 
+                     src="https://storage.googleapis.com/a1aa/image/5X8I6KZWKILtYM5AZ4BkgaXZ30GmuFWnXJ76Hia7xQc.jpg"/>
+            </div>
+            <div class="md:w-1/2 p-6">
+                <h2 class="text-2xl font-semibold mb-6 text-center">Patient Login</h2>
+
+                <!-- ✅ Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+            
+
+                <form action="{{ url_for('patient_login') }}" id="loginForm" method="POST">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="email">Email:</label>
+                        <input class="w-full p-3 border rounded-md" id="email" name="email" required type="email"/>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="password">Password:</label>
+                        <input class="w-full p-3 border rounded-md" id="password" name="password" required type="password"/>
+                    </div>
+                    <button class="w-full bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600" type="submit">
+                        Login
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p>Don't have an account?
+                        <a class="text-blue-500 hover:underline" href="{{ url_for('patient_register') }}">
+                            Register here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("✅ JavaScript Loaded!");
+    
+            const form = document.getElementById('loginForm');
+            if (form) {
+                form.addEventListener('submit', () => {
+                    console.log("✅ Login Form Submitted!");
+                });
+            }
+    
+            // Flash message auto-hide after 3 seconds
+            setTimeout(function () {
+                let flashMessages = document.querySelector(".flash-messages");
+                if (flashMessages) {
+                    flashMessages.style.display = "none";
+                }
+            }, 3000);
+        });
+    </script>
+    
+</body>
+</html>

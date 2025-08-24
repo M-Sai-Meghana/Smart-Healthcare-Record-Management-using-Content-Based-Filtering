@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Doctor Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ddashboard.css') }}"> <!-- Link to your CSS file -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    {% block head %}{% endblock %}
+
+    <style>
+        /* Flash Messages Styling */
+        .flash-messages {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .alert {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .alert-success { background-color: #0056b3; color: white; }
+        .alert-danger { background-color: #f44336; color: white; }
+        .alert-warning { background-color: #ff9800; color: white; }
+        .alert-info { background-color: #2196F3; color: white; }
+
+        /* Navbar Styling */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .nav-links button {
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .profile-btn { background-color: #007bff; color: white; }
+        .login-btn { background-color: #28a745; color: white; }
+        .logout-btn { background-color: #dc3545; color: white; }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h2 { margin-bottom: 1rem; }
+        section { margin-top: 2rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th { background-color: #f8f9fa; }
+
+        /* Status Badges */
+        .status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: white;
+        }
+        .status.pending { background-color: orange; }
+        .status.accepted { background-color: blue; }
+        .status.completed { background-color: green; }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-accept { background-color: #007bff; }
+        .btn-complete { background-color: #28a745; }
+        .btn-disabled { background-color: gray; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <h1 class="logo">Doctor Dashboard</h1>
+        <div class="nav-links">
+            {% if  session.get("doctor_id") %}  
+                <button class="profile-btn" onclick=location.href="{{ url_for('doctor_profile') }}">Profile</button>
+                <button class="logout-btn" onclick=location.href="{{ url_for('logout') }}">Logout</button>
+            {% else %}
+                <button class="login-btn" onclick=location.href="{{ url_for('doctor_login') }}">Login</button>
+            {% endif %}
+        </div>
+    </nav>
+    {% block content %}
+    <div class="dashboard-container">
+        <header>
+            {% if  session.get("doctor_id") %}
+                <h2>Welcome, Dr. {{ session.get("doctor_name") }}</h2>
+            {% else %}
+                <p>You have not logged in.</p>
+            {% endif %}
+        </header>
+
+        {% if  session.get("doctor_id") %}
+            <!-- Upcoming Appointments -->
+            <section class="appointments">
+                <h2>Upcoming Appointments</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Appointment ID</th>
+                            <th>Patient Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if appointments %}
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment[0] }}</td>  <!-- Appointment ID -->
+                                <td>{{ appointment[1] }}</td>  <!-- Patient Name -->
+                                <td>{{ appointment[2] }}</td>  <!-- Date -->
+                                <td>{{ appointment[3] }}</td>  <!-- Time -->
+                                <td>
+                                    <span class="status {{ appointment[4]|lower }}">{{ appointment[4] }}</span>
+                                </td>
+                                <td>
+                                    {% if appointment[4] == "Pending" %}
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment[0], action='accept') }}" 
+                                           class="btn-action btn-accept">Accept</a>
+                                    {% elif appointment[4] == "Accepted" %}
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment[0], action='complete') }}" 
+                                           class="btn-action btn-complete">Complete</a>
+                                    {% else %}
+                                        <button class="btn-action btn-disabled" disabled>Completed</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6">No upcoming appointments.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+            <section class="patients">
+                <h2>Patient List</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Upload Document</th> 
+                            <th>Upload Prescription</th> <!-- Newly added column -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient[0] }}</td>
+                            <td>{{ patient[1] }}</td>
+                            <td>{{ patient[2] }}</td>
+                            <td>{{ patient[3] }}</td>
+                            <td>{{ patient[4] }}</td>
+                            <td>{{ patient[5] }}</td>
+                            <td>{{ patient[6] }}</td>
+                            
+                            <!-- Upload Document Button -->
+                            <td>
+                                <form action="{{ url_for('upload_file') }}" method="GET">
+                                    <input type="hidden" name="patient_id" value="{{ patient[0] }}">
+                                    <button type="submit">Upload File</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('upload_prescription', patient_id=patient[0])}}" method="POST" enctype="multipart/form-data">
+                                    <input type="file" name="prescription_file" required>
+                                    <button type="submit">Upload Prescription</button>
+                                </form>
+                            </td>
+                                                    
+                            <td>
+                                {% if patient[7] %}
+                                    <a href="{{ url_for('view_prescription', filename=patient[7]) }}" target="_blank">
+                                        View Prescription
+                                    </a>
+                                {% else %}
+                                    No Prescription Uploaded
+                                {% endif %}
+                            </td>
+                            
+                            
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>      
+        {% endif %}
+    </div>
+{% endblock %}
+
+    </div>
+
+</body>
+</html>
